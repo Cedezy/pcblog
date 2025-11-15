@@ -1,0 +1,139 @@
+{% extends "layout.html" %}
+
+{% block title %}Create New Post - PC Blog{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>Create New Post</h1>
+    <form method="POST" action="{{ url_for('create_post') }}" enctype="multipart/form-data" id="postForm">
+        <div class="form-group">
+            <label for="title">Title *</label>
+            <input type="text" id="title" name="title" required placeholder="Enter post title">
+        </div>
+        
+        <div class="form-group">
+            <label for="author">Author</label>
+            <input type="text" id="author" name="author" value="{{ session.username if session.user_id else '' }}" placeholder="Your name (optional)">
+        </div>
+        
+        <div class="form-group">
+            <label for="image">Featured Image</label>
+            <div class="file-upload-area" id="fileUploadArea">
+                <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/jpg,image/gif,image/webp" style="display: none;">
+                <div class="file-upload-content" id="fileUploadContent">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <p class="file-upload-text">Click to upload or drag and drop</p>
+                    <p class="file-upload-hint">PNG, JPG, JPEG, GIF, WEBP (Max 16MB)</p>
+                </div>
+                <div class="file-selected" id="fileSelected" style="display: none;">
+                    <span id="fileName"></span>
+                    <button type="button" class="btn-remove-file" id="removeFile">Remove</button>
+                </div>
+            </div>
+            <div class="image-preview" id="imagePreview" style="display: none;">
+                <p class="preview-label">Image Preview:</p>
+                <img id="previewImg" src="" alt="Preview">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="content">Content *</label>
+            <textarea id="content" name="content" required placeholder="Write your post content here..."></textarea>
+        </div>
+        
+        <div class="form-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Create Post</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const imageInput = document.getElementById('image');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    const fileUploadArea = document.getElementById('fileUploadArea');
+    const fileUploadContent = document.getElementById('fileUploadContent');
+    const fileSelected = document.getElementById('fileSelected');
+    const fileName = document.getElementById('fileName');
+    const removeFileBtn = document.getElementById('removeFile');
+    
+    // Click to upload
+    fileUploadArea.addEventListener('click', function(e) {
+        if (e.target !== removeFileBtn && !fileSelected.contains(e.target)) {
+            imageInput.click();
+        }
+    });
+    
+    // Drag and drop
+    fileUploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        fileUploadArea.classList.add('drag-over');
+    });
+    
+    fileUploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        fileUploadArea.classList.remove('drag-over');
+    });
+    
+    fileUploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        fileUploadArea.classList.remove('drag-over');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            imageInput.files = files;
+            handleFileSelect(files[0]);
+        }
+    });
+    
+    // File input change
+    imageInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            handleFileSelect(file);
+        }
+    });
+    
+    // Remove file
+    removeFileBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        imageInput.value = '';
+        fileUploadContent.style.display = 'flex';
+        fileSelected.style.display = 'none';
+        imagePreview.style.display = 'none';
+    });
+    
+    function handleFileSelect(file) {
+        // Validate file type
+        const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp'];
+        if (!allowedTypes.includes(file.type)) {
+            alert('Invalid file type. Please upload PNG, JPG, JPEG, GIF, or WEBP images only.');
+            return;
+        }
+        
+        // Validate file size (16MB)
+        if (file.size > 16 * 1024 * 1024) {
+            alert('File size exceeds 16MB limit. Please choose a smaller image.');
+            return;
+        }
+        
+        // Show file name
+        fileName.textContent = file.name;
+        fileUploadContent.style.display = 'none';
+        fileSelected.style.display = 'flex';
+        
+        // Show preview
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            imagePreview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+</script>
+{% endblock %}

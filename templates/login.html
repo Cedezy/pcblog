@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+
+{% block title %}Login - PC Blog{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>Login</h1>
+    <p style="text-align: center; color: var(--text-light); margin-bottom: 2rem;">
+        Don't have an account? <a href="{{ url_for('register') }}" style="color: var(--primary-color);">Register here</a>
+    </p>
+    <form method="POST" action="{{ url_for('login') }}">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required placeholder="Enter your username" autofocus>
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required placeholder="Enter your password">
+        </div>
+        
+        <div class="form-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Login</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

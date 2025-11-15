@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+
+{% block title %}Edit Post - PC Blog{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>Edit Post</h1>
+    <form method="POST" action="{{ url_for('edit_post', post_id=post.id) }}" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="title">Title *</label>
+            <input type="text" id="title" name="title" value="{{ post.title }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="author">Author</label>
+            <input type="text" id="author" name="author" value="{{ post.author }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="image">Featured Image</label>
+            {% if post.image_filename %}
+            <div class="current-image">
+                <p>Current Image:</p>
+                <img src="{{ url_for('static', filename='images/' + post.image_filename) }}" alt="Current image" class="current-image-preview">
+            </div>
+            {% endif %}
+            <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/jpg,image/gif,image/webp">
+            <small class="form-help">Upload a new image to replace the current one. Supported formats: PNG, JPG, JPEG, GIF, WEBP (Max 16MB)</small>
+            <div class="image-preview" id="imagePreview" style="display: none;">
+                <p>New Image Preview:</p>
+                <img id="previewImg" src="" alt="Preview">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="content">Content *</label>
+            <textarea id="content" name="content" required>{{ post.content }}</textarea>
+        </div>
+        
+        <div class="form-actions">
+            <a href="{{ url_for('view_post', post_id=post.id) }}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Update Post</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const imageInput = document.getElementById('image');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    
+    imageInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                imagePreview.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        } else {
+            imagePreview.style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}
